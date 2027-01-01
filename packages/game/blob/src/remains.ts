@@ -10,7 +10,7 @@ import { RADIUS } from "./blob";
 const SCALE = 50;
 const LASTS = 3.4;
 
-type Kind = "eye" | "jelly" | "squirter";
+type Kind = "eye" | "jelly" | "limb" | "squirter";
 type Piece = { body: RigidBody; kind: Kind; color: number; radius: number; left: number; points: [number, number][]; x: number; y: number };
 
 /** What's left when a blob bursts: eyes, lumps and its squirter, tumbling down and smearing paint. */
@@ -30,15 +30,15 @@ export class Remains extends GameObject {
     }
 
     burst(x: number, y: number, vx: number, vy: number, color: number, seed: number | string) {
-        const random = new Random(seed), kinds: Kind[] = ["eye", "eye", "squirter", "jelly", "jelly", "jelly", "jelly", "jelly"];
+        const random = new Random(seed), kinds: Kind[] = ["eye", "eye", "squirter", "limb", "limb", "limb", "limb", "jelly", "jelly", "jelly"];
         for (const kind of kinds)
         {
-            const radius = kind === "eye" ? 11 : kind === "squirter" ? 15 : random.float(9, 17), at = random.float(0, Math.PI * 2);
+            const radius = kind === "eye" ? 8 : kind === "jelly" ? random.float(7, 13) : 12, at = random.float(0, Math.PI * 2);
             const points = Array.from({ length: 7 }, (_, i): [number, number] => {
                 const angle = i / 7 * Math.PI * 2, far = radius * random.float(.8, 1.15);
                 return [Math.cos(angle) * far, Math.sin(angle) * far];
             });
-            const shape = kind === "eye" ? new Circle(radius / SCALE) : kind === "squirter" ? new Box(.72, .3) : new Polygon(points.map(([px, py]) => ({ x: px / SCALE, y: py / SCALE })));
+            const shape = kind === "eye" ? new Circle(radius / SCALE) : kind === "squirter" || kind === "limb" ? new Box(.56, .22) : new Polygon(points.map(([px, py]) => ({ x: px / SCALE, y: py / SCALE })));
             const body = this.world.add(new RigidBody({
                 shape, mass: 1, friction: .7, restitution: kind === "jelly" ? .25 : .62,
                 position: { x: (x + Math.cos(at) * RADIUS * .5) / SCALE, y: (y + Math.sin(at) * RADIUS * .5) / SCALE },
@@ -72,45 +72,36 @@ export class Remains extends GameObject {
     render({ ctx }: Layer2D) {
         for (const { body, kind, color, radius, points, left } of this.pieces)
         {
-            const { base, light, dark, deep } = COLORS[color], { x, y, z, w } = body.rotation as unknown as { x: number; y: number; z: number; w: number };
+            const { dark, deep } = COLORS[color], { x, y, z, w } = body.rotation as unknown as { x: number; y: number; z: number; w: number };
             const turn = Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)), size = Math.min(1, left * 2.5);
             ctx.save();
             ctx.translate(body.position.x * SCALE, body.position.y * SCALE);
             ctx.rotate(turn);
             ctx.scale(size, size);
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = deep;
+            ctx.lineCap = "round";
             ctx.beginPath();
-            if (kind === "squirter")
+            if (kind === "squirter" || kind === "limb")
             {
-                ctx.fillStyle = "#fff";
-                ctx.roundRect(-18, -7, 36, 14, 6);
-                ctx.fill();
+                ctx.lineWidth = 11;
+                ctx.strokeStyle = kind === "limb" ? dark : deep;
+                ctx.moveTo(-9, 0);
+                ctx.lineTo(9, 0);
                 ctx.stroke();
-                ctx.fillStyle = light;
-                ctx.fillRect(-8, -5, 12, 10);
             }
             else if (kind === "eye")
             {
                 ctx.fillStyle = "#fff";
                 ctx.arc(0, 0, radius, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.stroke();
                 ctx.fillStyle = deep;
                 ctx.beginPath();
-                ctx.arc(radius * .36, 0, radius * .46, 0, Math.PI * 2);
+                ctx.arc(radius * .36, 0, radius * .5, 0, Math.PI * 2);
                 ctx.fill();
             }
             else
             {
                 smooth(ctx, points);
-                ctx.fillStyle = base;
-                ctx.fill();
-                ctx.strokeStyle = dark;
-                ctx.stroke();
-                ctx.fillStyle = "#ffffff90";
-                ctx.beginPath();
-                ctx.arc(-radius * .3, -radius * .35, radius * .2, 0, Math.PI * 2);
+                ctx.fillStyle = dark;
                 ctx.fill();
             }
             ctx.restore();

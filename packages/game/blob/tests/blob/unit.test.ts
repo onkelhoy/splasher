@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 
 test("jumps twice, not three times", async ({ page }) => {
     expect(await page.evaluate(() => {
-        const one = new blob.Blob({ id: "a", name: "a", color: 0, x: 610, y: 1100 });
+        const one = new blob.Blob({ id: "a", name: "a", color: 0, x: 400, y: 800 });
         let jumps = 0;
         one.onsound = sound => { if (sound === "jump") jumps++; };
         for (let i = 0; i < 30; i++) one.update(1 / 60);
@@ -20,7 +20,7 @@ test("jumps twice, not three times", async ({ page }) => {
 
 test("old news about a blob that came back is ignored", async ({ page }) => {
     expect(await page.evaluate(() => {
-        const one = new blob.Blob({ id: "a", name: "a", color: 0, x: 610, y: 1100 }), old = { ...one.pose, x: 5 };
+        const one = new blob.Blob({ id: "a", name: "a", color: 0, x: 400, y: 800 }), old = { ...one.pose, x: 5 };
         one.spawn(700, 900);
         one.follow(old);
         one.update(1 / 60);

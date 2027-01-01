@@ -7,7 +7,7 @@
         "typescript",
         "blob"
     ],
-    "version": "0.1.0",
+    "version": "0.2.0",
     "scripts": {
         "build": "npx @papit/build -- --error --ancestors",
         "watch": "tsc -w",
@@ -57,7 +57,8 @@
         "@papit/random": "*",
         "@papit/rigidbody": "*",
         "@splasher/terrain": "*",
-        "@splasher/paint": "*"
+        "@splasher/paint": "*",
+        "@papit/armature": "*"
     },
     "devDependencies": {
         "@playwright/test": "1.64.1",

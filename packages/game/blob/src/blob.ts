@@ -3,10 +3,17 @@ import { COLORS } from "@splasher/paint";
 import { walk, type Mover, type Platform } from "@splasher/terrain";
 
 import { Jelly } from "./jelly";
+import { Limbs } from "./limbs";
 import type { Intent, Pose } from "./types";
 
 export const HEALTH = 4;
-export const RADIUS = 34;
+/** of the head, which is most of it */
+export const RADIUS = 27;
+export const HALF_WIDTH = 21;
+export const HALF_HEIGHT = 40;
+/** how far the head is above the middle */
+const HEAD = -13;
+const HAND = 35;
 
 const SPEED = 430;
 const GRAVITY = 2500;
@@ -35,6 +42,7 @@ export class Blob extends GameObject {
     ground: Platform | null = null;
     onsound?: (sound: BlobSound, blob: Blob) => void;
 
+    private readonly limbs = new Limbs();
     private readonly jelly = new Jelly(RADIUS);
     private target: Pose | null = null;
     private jumps = 0;
@@ -54,7 +62,7 @@ export class Blob extends GameObject {
         this.id = id;
         this.name = name;
         this.color = color;
-        this.body = { x, y, vx: 0, vy: 0, halfWidth: RADIUS * .8, halfHeight: RADIUS * .86 };
+        this.body = { x, y, vx: 0, vy: 0, halfWidth: HALF_WIDTH, halfHeight: HALF_HEIGHT };
         this.place();
     }
 
@@ -66,7 +74,7 @@ export class Blob extends GameObject {
     /** Where shots leave. */
     get muzzle() {
         const { aim } = this.intent;
-        return { x: this.x + Math.cos(aim) * RADIUS * 1.55, y: this.y + 4 + Math.sin(aim) * RADIUS * 1.55 };
+        return { x: this.x + Math.cos(aim) * (HAND + 24), y: this.y - 4 + Math.sin(aim) * (HAND + 24) };
     }
 
     spawn(x: number, y: number) {
@@ -84,15 +92,15 @@ export class Blob extends GameObject {
     wound(angle: number, health: number) {
         this.health = health;
         this.hurt = .32;
-        this.jelly.poke(angle, 560);
+        this.jelly.poke(angle, 430);
         this.body.vx += Math.cos(angle) * 330;
         this.body.vy += Math.sin(angle) * 220 - 110;
     }
 
     kick() {
         this.recoil = 1;
-        this.jelly.poke(this.intent.aim + Math.PI, 150);
-        this.body.vx -= Math.cos(this.intent.aim) * 46;
+        this.jelly.poke(this.intent.aim + Math.PI, 110);
+        this.body.vx -= Math.cos(this.intent.aim) * 40;
     }
 
     get pose(): Pose {
@@ -121,14 +129,23 @@ export class Blob extends GameObject {
         else this.move(dt);
         if (!this.ground) this.airborne += dt;
 
-        jelly.update(dt, body.vx - vx, body.vy - vy, this.lean, this.ground ? body.halfHeight + 2 : RADIUS * 2);
+        jelly.update(dt, body.vx - vx, body.vy - vy, this.lean, RADIUS * 1.3);
         this.lean += (Math.max(-.3, Math.min(.3, -body.vx / 1500)) - this.lean) * Math.min(1, dt * 10);
-        this.stride += Math.abs(body.vx) * dt / 17;
+        this.stride += Math.abs(body.vx) * dt / 16;
         this.recoil = Math.max(0, this.recoil - dt * 7);
         this.hurt = Math.max(0, this.hurt - dt);
         this.safe = Math.max(0, this.safe - dt);
         this.blink = this.blink < -.12 ? 1.4 + (this.stride * 7.3 % 2.8) : this.blink - dt;
+        this.bend();
         this.place();
+    }
+
+    private bend() {
+        const { body, ground, intent: { aim }, stride, jelly, recoil } = this, reach = HAND - recoil * 7;
+        this.limbs.update({
+            ground: !!ground, vx: body.vx, vy: body.vy, stride, floor: body.halfHeight, lift: jelly.squash * 9,
+            look: Math.cos(aim) < 0 ? -1 : 1, hand: { x: Math.cos(aim) * reach, y: -4 + Math.sin(aim) * reach, angle: aim },
+        });
     }
 
     private move(dt: number) {
@@ -188,72 +205,71 @@ export class Blob extends GameObject {
     render({ ctx }: Layer2D) {
         if (!this.alive) return;
         const color = COLORS[this.color], path = this.jelly.path(), { aim } = this.intent, look = Math.cos(aim) < 0 ? -1 : 1;
+        const { legs: [backLeg, frontLeg], arms: [backArm, frontArm] } = this.limbs, lift = HEAD + this.jelly.squash * 9;
+        ctx.save();
         if (this.safe > 0) ctx.globalAlpha = .55 + Math.sin(this.safe * 30) * .25;
+        ctx.lineCap = ctx.lineJoin = "round";
 
-        this.feet(ctx, color.deep);
+        // like a sticker, so it stands out from its own paint
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 19;
+        for (const limb of [backLeg, frontLeg, backArm, frontArm]) { Limbs.trace(ctx, limb); ctx.stroke(); }
+        ctx.translate(0, lift);
+        ctx.lineWidth = 8;
+        ctx.stroke(path);
+        ctx.translate(0, -lift);
+        this.squirter(ctx, "#fff", "#fff", aim, 7);
+
+        ctx.lineWidth = 11;
+        ctx.strokeStyle = color.dark;
+        for (const limb of [backArm, backLeg]) { Limbs.trace(ctx, limb); ctx.stroke(); }
+        ctx.strokeStyle = color.base;
+        Limbs.trace(ctx, frontLeg);
+        ctx.stroke();
 
         // the colour runs out of it, hit by hit
-        const drained = 1 - this.health / HEALTH;
-        ctx.fillStyle = color.dark;
-        ctx.fill(path);
-        ctx.save();
-        ctx.clip(path);
+        ctx.translate(0, lift);
         ctx.fillStyle = color.base;
-        ctx.beginPath();
-        ctx.ellipse(-3, -6, RADIUS * 1.24, RADIUS * 1.13, 0, 0, TURN);
-        ctx.fill();
+        ctx.fill(path);
+        const drained = 1 - this.health / HEALTH;
         if (drained > 0)
         {
-            const level = -RADIUS * 1.25 + drained * RADIUS * 2, slosh = Math.max(-.4, Math.min(.4, this.lean * 1.8)) * RADIUS;
-            ctx.fillStyle = "#ffffffc4";
+            const level = -RADIUS * 1.2 + drained * RADIUS * 2, slosh = Math.max(-.4, Math.min(.4, this.lean * 1.8)) * RADIUS;
+            ctx.save();
+            ctx.clip(path);
+            ctx.fillStyle = color.pale;
             ctx.beginPath();
             ctx.moveTo(-RADIUS * 2, -RADIUS * 3);
             ctx.lineTo(-RADIUS * 2, level + slosh);
-            ctx.bezierCurveTo(-RADIUS * .6, level + slosh + 9, RADIUS * .6, level - slosh - 9, RADIUS * 2, level - slosh);
+            ctx.bezierCurveTo(-RADIUS * .6, level + slosh + 7, RADIUS * .6, level - slosh - 7, RADIUS * 2, level - slosh);
             ctx.lineTo(RADIUS * 2, -RADIUS * 3);
             ctx.fill();
+            ctx.restore();
         }
-        ctx.fillStyle = "#ffffff85";
-        ctx.beginPath();
-        ctx.ellipse(-RADIUS * .42, -RADIUS * .6, RADIUS * .3, RADIUS * .15, -.6, 0, TURN);
-        ctx.ellipse(-RADIUS * .78, -RADIUS * .2, RADIUS * .08, RADIUS * .11, 0, 0, TURN);
-        ctx.fill();
-        ctx.restore();
-        ctx.lineWidth = 3.5;
-        ctx.strokeStyle = color.deep;
-        ctx.stroke(path);
-
         this.face(ctx, color.deep, aim, look);
-        this.squirter(ctx, color.deep, color.light, aim, look);
-        ctx.globalAlpha = 1;
-    }
+        ctx.translate(0, -lift);
 
-    private feet(ctx: CanvasRenderingContext2D, deep: string) {
-        const run = Math.min(1, Math.abs(this.body.vx) / 200);
-        ctx.fillStyle = deep;
-        for (const side of [-1, 1])
-        {
-            const swing = Math.sin(this.stride + (side > 0 ? Math.PI : 0)), air = this.ground ? 0 : 5;
-            ctx.beginPath();
-            ctx.ellipse(side * 13 + swing * 9 * run, this.body.halfHeight - 4 + air - Math.max(0, Math.cos(this.stride + (side > 0 ? Math.PI : 0))) * 7 * run, 10, 6.5, 0, 0, TURN);
-            ctx.fill();
-        }
+        this.squirter(ctx, color.deep, color.light, aim);
+        ctx.lineWidth = 11;
+        ctx.strokeStyle = color.dark;
+        Limbs.trace(ctx, frontArm);
+        ctx.stroke();
+        ctx.restore();
     }
 
     private face(ctx: CanvasRenderingContext2D, deep: string, aim: number, look: number) {
-        const x = Math.cos(aim) * 7, y = -7 + Math.sin(aim) * 6 - this.jelly.squash * 14;
-        ctx.lineCap = "round";
-        ctx.strokeStyle = ctx.fillStyle = deep;
+        const x = Math.cos(aim) * 7, y = -4 + Math.sin(aim) * 5 - this.jelly.squash * 10;
+        ctx.strokeStyle = deep;
         ctx.lineWidth = 3.5;
         if (this.hurt > 0)
         {
             ctx.beginPath();
             for (const side of [-1, 1])
             {
-                const at = x + side * 11;
-                ctx.moveTo(at + side * 5, y - 6);
-                ctx.lineTo(at - side * 4, y);
-                ctx.lineTo(at + side * 5, y + 6);
+                const at = x + side * 9;
+                ctx.moveTo(at + side * 4, y - 5);
+                ctx.lineTo(at - side * 3, y);
+                ctx.lineTo(at + side * 4, y + 5);
             }
             ctx.stroke();
         }
@@ -262,53 +278,36 @@ export class Blob extends GameObject {
             const open = this.blink < 0 ? .12 : 1;
             ctx.fillStyle = "#fff";
             ctx.beginPath();
-            ctx.ellipse(x + side * 11, y, 8.5, 11 * open, 0, 0, TURN);
+            ctx.ellipse(x + side * 8.5, y, 7, 9 * open, 0, 0, TURN);
             ctx.fill();
-            ctx.lineWidth = 2;
-            ctx.stroke();
             if (open < 1) continue;
             ctx.fillStyle = deep;
             ctx.beginPath();
-            ctx.arc(x + side * 11 + Math.cos(aim) * 3.4, y + Math.sin(aim) * 4.6, 4.6, 0, TURN);
-            ctx.fill();
-            ctx.fillStyle = "#fff";
-            ctx.beginPath();
-            ctx.arc(x + side * 11 + Math.cos(aim) * 3.4 - 1.5, y + Math.sin(aim) * 4.6 - 1.6, 1.5, 0, TURN);
+            ctx.arc(x + side * 8.5 + Math.cos(aim) * 2.8, y + Math.sin(aim) * 3.8, 3.8, 0, TURN);
             ctx.fill();
         }
-
         ctx.lineWidth = 3;
         ctx.beginPath();
-        if (this.recoil > .2 || this.hurt > 0) { ctx.fillStyle = deep; ctx.ellipse(x, y + 17, 4, 4.5, 0, 0, TURN); ctx.fill(); }
-        else { ctx.arc(x + look, y + 12, 5, .25, Math.PI - .25); ctx.stroke(); }
+        if (this.recoil > .2 || this.hurt > 0) { ctx.fillStyle = deep; ctx.ellipse(x, y + 14, 3.2, 3.6, 0, 0, TURN); ctx.fill(); }
+        else { ctx.arc(x + look, y + 10, 4, .25, Math.PI - .25); ctx.stroke(); }
     }
 
-    private squirter(ctx: CanvasRenderingContext2D, deep: string, light: string, aim: number, look: number) {
+    /** `grow` makes it wider, for the white edge. */
+    private squirter(ctx: CanvasRenderingContext2D, dark: string, light: string, aim: number, grow = 0) {
+        const reach = HAND - this.recoil * 7, x = Math.cos(aim) * reach, y = -4 + Math.sin(aim) * reach;
         ctx.save();
-        ctx.translate(0, 11);
+        ctx.translate(x, y);
         ctx.rotate(aim);
-        ctx.scale(1, look);
-        ctx.translate(RADIUS * .72 - this.recoil * 9, 0);
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = deep;
-        // grip, tank, barrel, nozzle
-        ctx.fillStyle = "#fff";
-        for (const [x, y, width, height, round] of [[0, 2, 9, 15, 4], [-7, -8, 30, 13, 6], [22, -5, 9, 8, 3]])
-        {
-            ctx.beginPath();
-            ctx.roundRect(x, y, width, height, round);
-            ctx.fill();
-            ctx.stroke();
-        }
-        ctx.fillStyle = light;
+        ctx.lineWidth = 9 + grow;
         ctx.beginPath();
-        ctx.roundRect(-2, -17, 15, 10, 5);
-        ctx.fill();
+        ctx.moveTo(-4, 0);
+        ctx.lineTo(13, 0);
         ctx.stroke();
-        ctx.fillStyle = COLORS[this.color].base;
+        ctx.strokeStyle = light;
+        ctx.lineWidth = 6 + grow;
         ctx.beginPath();
-        ctx.arc(3, 5, 6.5, 0, TURN);
-        ctx.fill();
+        ctx.moveTo(18, 0);
+        ctx.lineTo(21, 0);
         ctx.stroke();
         ctx.restore();
     }
