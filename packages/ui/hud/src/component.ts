@@ -2,10 +2,10 @@ import "@papit/button";
 import { CustomElement, html, property } from "@papit/web-component";
 
 import sheet from "./style.css" with { type: "css" };
-import type { Share } from "./types";
+import type { Life } from "./types";
 
 /**
- * What you see while playing: the clock, and how much of the canvas each colour has.
+ * What you see while playing: the clock, and who is still in.
  *
  * @element game-hud
  * @fires mute - The speaker was pressed.
@@ -21,17 +21,17 @@ export class Hud extends CustomElement {
     @property({ type: Boolean, rerender: true }) muted = false;
     /** only the speaker, in the menu */
     @property({ type: Boolean, rerender: true }) idle = false;
-    @property({ type: Array, attribute: false, rerender: true }) shares: Share[] = [];
+    @property({ type: Array, attribute: false, rerender: true }) players: Life[] = [];
 
     private mute = () => { this.dispatchEvent(new CustomEvent("mute")); };
     private leave = () => { this.dispatchEvent(new CustomEvent("leave")); };
 
     render() {
-        const { left, shares } = this, clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+        const { left, players } = this, clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
         return html`
             <div class="top" part="top">
                 <span class="clock ${left <= 10 ? "late" : "fine"}" role="timer">${clock}</span>
-                <div class="canvas" aria-hidden="true">${shares.map(({ color, part }, i) => html`<i key=${i} style="background: ${color}; width: ${(part * 100).toFixed(1)}%"></i>`)}</div>
+                <ul aria-label="Lives">${players.map(({ id, name, color, lives, me }) => html`<li key=${id} class="${lives ? "in" : "out"} ${me ? "me" : "other"}" style="--color: ${color}" aria-label="${`${name}: ${lives}`}">${lives}</li>`)}</ul>
             </div>
             <div class="corner">
                 <pap-button class="mute" aria-label="${this.muted ? "Sound on" : "Sound off"}" @click=${this.mute}>

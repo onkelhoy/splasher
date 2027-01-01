@@ -19,20 +19,31 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    width: min(23rem, 54vw);
-    box-sizing: border-box;
     padding: 6px 14px 6px 16px;
     border-radius: 2rem;
     background: #ffffffe8;
-    box-shadow: 0 3px 0 #cfc9dc;
 }
 
 .clock { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
 .late { color: #d32561; animation: beat 1s ease-in-out infinite; }
 @keyframes beat { 50% { transform: scale(1.12); } }
 
-.canvas { flex: 1; display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: #ebe8f0; }
-.canvas i { transition: width .6s ease-out; }
+ul { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+
+li {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--color);
+    color: #241f38;
+    font-size: .95rem;
+    transition: transform .2s, background .2s;
+}
+
+.me { outline: 3px solid var(--ink); outline-offset: 1px; }
+.out { background: #ded9e6; color: #6b6585; transform: scale(.72); }
 
 .corner { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 8px; }
 
@@ -46,7 +57,6 @@ pap-button {
     border: 0;
     border-radius: 50%;
     color: var(--ink);
-    box-shadow: 0 3px 0 #cfc9dc;
 }
 
 pap-button:hover { color: var(--ink); }
@@ -70,7 +80,9 @@ svg { width: 24px; height: 24px; display: block; fill: none; stroke: currentColo
 }
 
 @media (max-width: 34rem) {
-    .top { left: max(10px, env(safe-area-inset-left)); transform: none; width: calc(100vw - 134px); }
+    .top { left: max(10px, env(safe-area-inset-left)); transform: none; gap: 8px; }
+    ul { gap: 4px; }
+    li { width: 22px; height: 22px; font-size: .8rem; }
 }
 
 @keyframes pop { from { transform: scale(.3, .5); } }

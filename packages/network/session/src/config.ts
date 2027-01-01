@@ -2,7 +2,7 @@ import { INVITE_PARAM } from "@papit/game-network";
 
 export const APP = "splasher";
 /** Goes up when an older page can't play with a newer one. */
-export const VERSION = 1;
+export const VERSION = 2;
 export const MOST_PLAYERS = 6;
 
 /** The same signal server as the other games. It sleeps when nobody plays, waking takes up to a minute. */

@@ -7,7 +7,7 @@
         "typescript",
         "menu"
     ],
-    "version": "0.1.0",
+    "version": "0.2.0",
     "scripts": {
         "build": "npx @papit/build --error",
         "analyse": "npx @papit/analyse",
@@ -57,7 +57,8 @@
     "dependencies": {
         "@papit/web-component": "*",
         "@papit/button": "*",
-        "@papit/input": "*"
+        "@papit/input": "*",
+        "@splasher/qr-code": "*"
     },
     "peerDependencies": {
         "react": "^19"

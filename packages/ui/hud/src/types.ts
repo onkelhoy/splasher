@@ -1,1 +1,1 @@
-export type Share = { color: string; /** 0..1 of the canvas */ part: number };
+export type Life = { id: string; name: string; color: string; lives: number; me: boolean };

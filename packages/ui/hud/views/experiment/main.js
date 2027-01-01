@@ -1,5 +1,5 @@
 import "@splasher/hud";
 
 const hud = document.querySelector("game-hud");
-hud.shares = [{ color: "#3d8bff", part: .12 }, { color: "#ff5c93", part: .21 }, { color: "#1fd1a1", part: .08 }];
+hud.players = [{ id: "a", name: "Henry", color: "#3d8bff", lives: 1, me: true }, { id: "b", name: "Pink", color: "#ff5c93", lives: 2 }, { id: "c", name: "Mint", color: "#1fd1a1", lives: 0 }];
 hud.addEventListener("mute", () => { hud.muted = !hud.muted; });

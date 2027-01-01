@@ -1,3 +1,3 @@
 # @splasher/hud
 
-`<game-hud>`: the clock, the colours, sound and leave.
+`<game-hud>`: the clock, who has how many lives, sound and leave.
