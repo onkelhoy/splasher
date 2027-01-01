@@ -1,6 +1,6 @@
 {
     "name": "@splasher/hud",
-    "description": "The clock and how much of each colour is on the canvas.",
+    "description": "The clock, and who has how many lives.",
     "keywords": [
         "papit",
         "web-component",
@@ -89,6 +89,10 @@
                 "className": "Hud",
                 "htmlprefix": "game"
             }
+        },
+        "showcase": {
+            "frame": true,
+            "variations": false
         }
     }
 }

@@ -1,6 +1,6 @@
 {
     "name": "@splasher/session",
-    "description": "A game with friends by code, over @papit/game-network.",
+    "description": "A game with friends by code, link or QR, over @papit/game-network.",
     "keywords": [
         "papit",
         "web-component",
@@ -61,8 +61,7 @@
         "playwright": "1.64.1",
         "typescript": "5.9.3",
         "@papit/theme": "*",
-        "@papit/translator": "*",
-        "@papit/codeblock": "*"
+        "@papit/button": "*"
     },
     "browserslist": [
         "defaults",
@@ -78,6 +77,9 @@
             "session": {
                 "className": "Session"
             }
+        },
+        "showcase": {
+            "frame": true
         }
     }
 }

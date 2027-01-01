@@ -91,8 +91,8 @@ export class Session {
         if (this.game?.player(from) && data.length <= MOST_NUMBERS && data.every(Number.isFinite)) this.handlers.fast?.({ from, data });
     }
 
-    /** Arrives for sure, and in order. */
-    send(type: string, data: unknown) { this.game?.broadcast(type, data); }
+    /** Arrives for sure, and in order. Only objects: `@papit/game-network` drops plain text without a word. */
+    send(type: string, data: object) { this.game?.broadcast(type, data); }
 
     /** The fast way where it's open, else the sure one, less often. */
     sendFast(data: Float32Array<ArrayBuffer>) {

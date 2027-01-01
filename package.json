@@ -1,7 +1,7 @@
 {
     "name": "@splasher/root",
     "version": "0.2.0",
-    "description": "a old game brought back to life with papit",
+    "description": "An old game brought back to life with papit",
     "private": true,
     "scripts": {
         "analyse": "npm run analyse --workspaces --if-present",

@@ -1,6 +1,6 @@
 {
     "name": "@splasher/paint",
-    "description": "Paint that stays: splats, droplets, drips, and how much of each colour is on the canvas.",
+    "description": "Paint that stays: flat splats, droplets, drips, and how much of each colour is on the canvas.",
     "keywords": [
         "papit",
         "game",

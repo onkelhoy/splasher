@@ -1,6 +1,6 @@
 {
     "name": "@splasher/terrain",
-    "description": "The map: platforms, collisions and the paper they are drawn on.",
+    "description": "The map: platforms, walls, collisions and the paper they are drawn on.",
     "keywords": [
         "papit",
         "game",

@@ -7,17 +7,18 @@ import { Paper, Platforms } from "@splasher/terrain";
 window.onload = () => {
     const engine = new GameEngine({ name: "main", query: "canvas" });
     const paint = new Paint(), remains = new Remains(paint), droplets = new Droplets(paint);
-    const blobs = COLORS.map((color, i) => new Blob({ id: color.name, name: color.name, color: i, x: 430 + i * 125, y: 1000 }));
+    const blobs = COLORS.map((color, i) => new Blob({ id: color.name, name: color.name, color: i, x: 180 + i * 125, y: 940 }));
     for (const object of [new Paper(), paint, new Platforms(), remains, ...blobs, droplets]) engine.add(object);
     const camera = engine.defaultLayer.camera = new Camera({ controllers: [{
         update(camera) {
-            camera.position.x = 745;
-            camera.position.y = 1130;
-            camera.zoom = camera.width / 1100;
+            camera.zoom = camera.width / 860;
+            camera.position.x = 470;
+            // the floor near the top of a tall page, so they're in sight
+            camera.position.y = 1020 + (camera.height / 2 - Math.min(camera.height * .8, camera.width * .45)) / camera.zoom;
         },
     }] });
 
-    const { keyboard } = engine.input, at = { x: 745, y: 900 };
+    const { keyboard } = engine.input, at = { x: 470, y: 760 };
     const point = event => {
         const box = engine.canvas.getBoundingClientRect(), scale = engine.width / box.width / camera.zoom;
         at.x = camera.position.x + (event.clientX - box.left - box.width / 2) * scale;
@@ -35,7 +36,7 @@ window.onload = () => {
         if (blob.health > 0) return;
         blob.alive = false;
         remains.burst(x, y, 0, 0, color, seed);
-        setTimeout(() => blob.spawn(x, 1000), 1600);
+        setTimeout(() => blob.spawn(x, 940), 1600);
     });
     engine.loop(() => {
         for (const blob of blobs)

@@ -1,6 +1,6 @@
 {
     "name": "@splasher/menu",
-    "description": "Front page, friends, lobby and the finished painting.",
+    "description": "Front page, friends, lobby with a QR code, and the finished painting.",
     "keywords": [
         "papit",
         "web-component",
@@ -91,6 +91,10 @@
                 "className": "Menu",
                 "htmlprefix": "game"
             }
+        },
+        "showcase": {
+            "frame": true,
+            "variations": false
         }
     }
 }

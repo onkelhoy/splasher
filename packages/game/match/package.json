@@ -1,6 +1,6 @@
 {
     "name": "@splasher/match",
-    "description": "One round: shots, hits, respawns, bots and the clock.",
+    "description": "One round: shots, wounds, lives, bots and the clock.",
     "keywords": [
         "papit",
         "game",
