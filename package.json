@@ -1,6 +1,6 @@
 {
     "name": "@splasher/root",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "a old game brought back to life with papit",
     "private": true,
     "scripts": {

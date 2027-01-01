@@ -7,6 +7,8 @@ test("from the front page to the finished painting", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto("tests/app/");
+    await expect(page.getByText("Paint alone")).toBeVisible();
+    for (let i = 0; i < 3; i++) await page.getByLabel("More Bots").click();
     await page.getByText("Play", { exact: true }).click();
     await expect(page.locator("game-menu")).toBeHidden();
     await expect.poll(() => page.evaluate(() => app.match?.me?.name)).toBe("You");

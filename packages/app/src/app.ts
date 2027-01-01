@@ -5,9 +5,9 @@ import "@splasher/hud";
 import type { Hud } from "@splasher/hud";
 import { Match, type Contestant, type Message, type Moment, type Standing } from "@splasher/match";
 import "@splasher/menu";
-import type { Menu, MenuPage } from "@splasher/menu";
+import type { Menu, MenuPage, Options } from "@splasher/menu";
 import { COLORS, Paint } from "@splasher/paint";
-import { cleanCode, cleanName, explain, invited, Session } from "@splasher/session";
+import { cleanCode, cleanName, explain, invited, MOST_PLAYERS, Session } from "@splasher/session";
 import { Sound } from "@splasher/sound";
 import { HEIGHT, Paper, Platforms, WIDTH } from "@splasher/terrain";
 
@@ -15,16 +15,15 @@ import { Controls } from "./controls";
 import { View } from "./view";
 
 const SECONDS = 90;
-/** blobs in a round, bots fill up what friends don't */
-const FULL = 4;
 const SEND_EVERY = 1 / 30;
 /** seconds for the last paint to land and run, before it's measured */
 const DRYING = 1.7;
 const BOT_NAMES = ["Plopp", "Klet", "Gegga", "Dropp", "Slask", "Kludd", "Blubb", "Skvätt"];
 const NUMBERS = 9;
 const NAME = "splasher-name";
+const OPTIONS = "splasher-options";
 
-type Start = { contestants: Contestant[]; seed: string };
+type Start = { contestants: Contestant[]; seed: string; lives: number };
 type End = { standings: Standing[] };
 
 /** The whole game: menu, rounds alone or with friends, and the painting at the end. */
@@ -44,8 +43,9 @@ export class App {
     /** goes up with every round, so what was planned in the last one doesn't happen in this one */
     private round = 0;
     private sent = 0;
-    private measured = 0;
     private wordLeft = 0;
+    /** who's still in, as shown */
+    private shown = "";
 
     constructor() {
         const { engine, paint, menu, hud } = this;
@@ -58,12 +58,14 @@ export class App {
 
         menu.version = document.querySelector<HTMLMetaElement>('meta[name="version"]')?.content ?? "";
         try { menu.name = localStorage.getItem(NAME) ?? ""; } catch { /* then you type it again */ }
+        this.recall();
         hud.muted = this.sound.muted;
 
         const press = (target: HTMLElement, type: string, run: (event: CustomEvent) => void) => target.addEventListener(type, event => { this.sound.play("button"); run(event as CustomEvent); });
         press(menu, "play", () => { this.remember(); this.begin(this.alone()); });
         press(menu, "host", () => this.connect());
         press(menu, "join", ({ detail }) => this.connect(detail.code));
+        press(menu, "options", ({ detail }) => this.choose(detail));
         press(menu, "start", () => this.start());
         press(menu, "share", () => this.share());
         press(menu, "save", () => this.save());
@@ -93,6 +95,27 @@ export class App {
         try { localStorage.setItem(NAME, this.menu.name); } catch { /* only for now then */ }
     }
 
+    private recall() {
+        try
+        {
+            const { bots, lives } = JSON.parse(localStorage.getItem(OPTIONS) ?? "{}");
+            if (bots >= 0 && bots < MOST_PLAYERS) this.menu.bots = Math.floor(bots);
+            if (lives >= 1 && lives <= 9) this.menu.lives = Math.floor(lives);
+        }
+        catch { /* no bots and one life */ }
+    }
+
+    private choose({ bots, lives }: Options) {
+        try { localStorage.setItem(OPTIONS, JSON.stringify({ bots, lives })); } catch { /* only for now then */ }
+        this.tellOptions();
+    }
+
+    /** So friends see what they're in for. */
+    private tellOptions() {
+        const { session, menu } = this;
+        if (session?.isHost) session.send("options", { bots: Math.min(menu.bots, menu.room), lives: menu.lives } satisfies Options);
+    }
+
     // ------------------------------------------------------------------ rounds
 
     private replace(match: Match) {
@@ -112,6 +135,8 @@ export class App {
         this.hud.big = "";
         this.menu.online = false;
         this.menu.host = true;
+        this.menu.room = MOST_PLAYERS - 1;
+        this.recall();
         this.show("home", message);
         this.sound.music("lobby");
         this.view.behind();
@@ -120,7 +145,7 @@ export class App {
 
     private demo() {
         const contestants = COLORS.slice(0, 5).map(({ name }, color) => ({ id: name, name, color, bot: true }));
-        const match = new Match({ contestants, me: null, mine: () => true, seconds: 60, seed: fresh(), onover: () => this.later(4, () => this.demo()) }, this.paint);
+        const match = new Match({ contestants, me: null, mine: () => true, lives: 9, seconds: 60, seed: fresh(), onover: () => this.later(4, () => this.demo()) }, this.paint);
         this.replace(match);
     }
 
@@ -133,8 +158,8 @@ export class App {
     private contestants(players: { id: string; name: string }[]): Start {
         const seed = fresh(), random = new Random(seed), names = random.shuffle([...BOT_NAMES]), colors = random.shuffle(COLORS.map((_, i) => i));
         const contestants: Contestant[] = players.map(({ id, name }) => ({ id, name, color: colors.pop()!, bot: false }));
-        while (contestants.length < FULL) contestants.push({ id: `bot-${contestants.length}`, name: names.pop()!, color: colors.pop()!, bot: true });
-        return { contestants, seed };
+        for (let i = Math.min(this.menu.bots, MOST_PLAYERS - players.length); i > 0; i--) contestants.push({ id: `bot-${contestants.length}`, name: names.pop()!, color: colors.pop()!, bot: true });
+        return { contestants, seed, lives: this.menu.lives };
     }
 
     private alone() { return this.contestants([{ id: "me", name: cleanName(this.menu.name || "You") }]); }
@@ -150,16 +175,16 @@ export class App {
         this.begin(start);
     }
 
-    private begin({ contestants, seed }: Start) {
+    private begin({ contestants, seed, lives }: Start) {
         const { session } = this, me = session?.me ?? "me", hosting = !session || session.isHost;
         this.playing = true;
         this.menu.hidden = true;
         this.hud.idle = false;
-        this.hud.shares = [];
+        this.shown = "";
         this.controls.show(true);
         this.sound.music("game");
         this.replace(new Match({
-            contestants, me, seconds: SECONDS, seed,
+            contestants, me, lives, seconds: SECONDS, seed,
             mine: ({ id, bot }) => id === me || (bot && hosting),
             send: message => session?.send(message.type, message.data),
             onmoment: moment => this.moment(moment),
@@ -188,7 +213,7 @@ export class App {
         this.hud.big = "";
         this.menu.online = !!this.session;
         this.menu.host = !this.session || this.session.isHost;
-        this.menu.standings = standings.map(({ id, name, color, spilled, splashes }) => ({ id, name, spilled, splashes, color: COLORS[color].base, deep: COLORS[color].deep, me: id === me }));
+        this.menu.standings = standings.map(({ id, name, color, rank, painted, splashes }) => ({ id, name, rank, painted, splashes, color: COLORS[color].base, deep: COLORS[color].deep, me: id === me }));
         this.show("end");
     }
 
@@ -220,13 +245,20 @@ export class App {
     private lobby(session: Session) {
         this.menu.code = session.code;
         this.menu.host = session.isHost;
-        this.menu.members = session.members;
+        this.menu.link = session.link;
+        this.gathered(session);
         this.show("lobby");
+    }
+
+    private gathered(session: Session) {
+        this.menu.members = session.members;
+        this.menu.room = MOST_PLAYERS - session.members.length;
+        this.tellOptions();
     }
 
     private listen(session: Session) {
         const current = () => this.session === session;
-        session.on("members", members => { if (current()) this.menu.members = members; });
+        session.on("members", () => { if (current()) this.gathered(session); });
         session.on("left", id => { if (current() && this.playing) this.match?.depart(id); });
         session.on("end", reason => { if (!current()) return; this.session = null; this.home(reason); });
         session.on("fast", ({ from, data }) => { if (current() && this.playing) this.posed(from, data); });
@@ -234,7 +266,8 @@ export class App {
             if (!current()) return;
             if (type === "shot" || type === "hit") { if (this.playing) this.match?.receive({ type, data } as Message); return; }
             if (from !== session.host) return;
-            if (type === "start") this.begin(data as Start);
+            if (type === "options") Object.assign(this.menu, data as Options);
+            else if (type === "start") this.begin(data as Start);
             else if (type === "end") { this.match?.finish(); this.finished((data as End).standings); }
         });
     }
@@ -274,18 +307,22 @@ export class App {
         const { match, playing, hud, view } = this;
         if (!match || !playing) return;
         const { me } = match;
-        if (me && !match.over)
+        if (!match.over)
         {
-            this.controls.drive(me, match.blobs, view.camera, dt);
-            view.follow(me.x, me.y, me.intent.aim);
+            if (me?.alive)
+            {
+                this.controls.drive(me, view.camera);
+                view.follow(me.x, me.y, me.intent.aim);
+            }
+            else if (!me || !match.livesOf(me.id)) view.watch();
         }
         if (this.wordLeft > 0 && (this.wordLeft -= dt) <= 0) hud.big = "";
         hud.left = Math.min(SECONDS, Math.ceil(match.left));
-        if ((this.measured -= dt) <= 0 && !match.over)
+        const lives = match.contestants.map(({ id }) => match.livesOf(id));
+        if (this.shown !== lives.join())
         {
-            this.measured = 1;
-            const covered = this.paint.coverage();
-            hud.shares = match.contestants.map(({ color }) => ({ color: COLORS[color].base, part: covered[color] }));
+            this.shown = lives.join();
+            hud.players = match.contestants.map(({ id, name, color }, i) => ({ id, name, color: COLORS[color].base, lives: lives[i], me: id === me?.id }));
         }
         if (this.session && !match.over && (this.sent -= dt) <= 0) { this.sent = SEND_EVERY; this.tell(); }
     }
@@ -296,8 +333,8 @@ export class App {
         const { sound, view } = this, me = this.match?.me?.id, near = view.near(x, y), mine = id === me;
         if (type === "count") { this.word(String(this.match?.countdown ?? 3), 2); sound.play("count"); }
         else if (type === "go") { this.word("Splash!", .8); sound.play("go"); }
-        else if (type === "over") { this.word("Time!", 1.5); sound.play("over"); }
-        else if (type === "shot") { sound.play("squirt", mine ? 1 : near * .5); if (mine) view.shake(x, y, .07, 1.6); }
+        else if (type === "over") { this.word(this.match && this.match.left > 0 ? "Done!" : "Time!", 1.5); sound.play("over"); }
+        else if (type === "shot") { sound.play("squirt", mine ? 1 : near * .5); if (mine) view.shake(x, y, .07, 1.2); }
         else if (type === "hit") { sound.play("splat", mine || by === me ? 1 : near * .7); view.shake(x, y, .16, mine ? 9 : 3.5); }
         else if (type === "burst")
         {
@@ -324,9 +361,9 @@ export class App {
         canvas.height = HEIGHT + edge * 2 + foot;
         ctx.fillStyle = "#fff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#fdfcfa";
+        ctx.fillStyle = "#fbfafc";
         ctx.fillRect(edge, edge, WIDTH, HEIGHT);
-        ctx.drawImage(this.paint.canvas, edge, edge);
+        ctx.drawImage(this.paint.canvas, edge, edge, WIDTH, HEIGHT);
         ctx.strokeStyle = "#dcd8e4";
         ctx.lineWidth = 4;
         ctx.strokeRect(edge, edge, WIDTH, HEIGHT);

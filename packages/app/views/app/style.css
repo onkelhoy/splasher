@@ -10,7 +10,7 @@ body {
     margin: 0;
     overflow: hidden;
     overscroll-behavior: none;
-    background: #dcd8e4;
+    background: #d0ccd8;
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
@@ -24,30 +24,37 @@ canvas {
     cursor: crosshair;
 }
 
+/* each thumb has its half of the screen */
 .touch {
     position: absolute;
-    inset: 0;
-    width: auto;
-    height: auto;
+    inset: 0 50% 0 0;
     touch-action: none;
     --joystick-size: 7.5rem;
-    --joystick-base-color: #ffffff8c;
-    --joystick-color: #3a3455b0;
-    --joystick-border: 3px solid #3a345530;
-    --joystick-button-size: 4.6rem;
+    --joystick-stick-size: 50%;
+    --joystick-grain: linear-gradient(transparent, transparent);
+    --joystick-base-color: #3a345526;
+    --joystick-color: #3a3455a6;
+    --joystick-border: transparent;
+    --joystick-button-size: 4.4rem;
+}
+
+.aim {
+    inset: 0 0 0 50%;
 }
 
 .touch[hidden] {
     display: none;
 }
 
-.touch pap-joystick-button {
-    color: #3a3455;
-    opacity: .9;
+/* only there while a thumb is on it */
+.touch:not([held])::part(base) {
+    visibility: hidden;
 }
 
-.touch [name="shoot"] {
-    --joystick-button-size: 6rem;
+.touch pap-joystick-button {
+    --x: 84%;
+    --y: 84%;
+    color: #3a3455;
 }
 
 .touch svg {
@@ -55,7 +62,7 @@ canvas {
     height: 46%;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2.4;
+    stroke-width: 2.6;
     stroke-linecap: round;
     stroke-linejoin: round;
     pointer-events: none;

@@ -4,16 +4,16 @@ Burst your friends, paint the canvas. A quick 2D platformer in the browser, an o
 
 **Play: https://onkelhoy.github.io/splasher/** · [showcase](https://onkelhoy.github.io/splasher/showcase/)
 
-Everyone bleeds their own colour. The canvas starts out white, and after 90 seconds whoever left the least of their own colour on it wins. The painting is yours to save.
+Everyone bleeds their own colour. The canvas starts out white, and the last one standing wins, or whoever has the most lives left after 90 seconds. The painting is yours to save.
 
 | | Keys | Touch |
 | --- | --- | --- |
-| Move | A D or arrows | joystick |
-| Jump, twice | W, up or space | arrow button |
-| Drop down | S or down | joystick down |
-| Squirt | mouse | drop button, aims at the closest blob |
+| Move | A D or arrows | left thumb, anywhere |
+| Jump, twice | W, up or space | arrow button, or push up |
+| Drop down | S or down | pull down |
+| Aim and shoot | hold the mouse | right thumb, anywhere |
 
-Alone against bots, or with up to six by code or link. Bots fill up to four.
+Alone, or with up to six by QR code, link or four letters. You set the bots (none) and the lives (one).
 
 ## Your own sounds
 
@@ -28,13 +28,14 @@ packages/
   game/
     terrain/            the map, collisions, paper and platforms
     paint/              splats, droplets, drips, and how much is covered
-    blob/               the wobbly blob, and what it bursts into
-    match/              one round: shots, hits, bots, the clock
+    blob/               the wobbly blob, its arms and legs, and what it bursts into
+    match/              one round: shots, wounds, lives, bots, the clock
   audio/sound/          plays what's in asset/audio
   network/session/      a game with friends, over @papit/game-network
   ui/
     menu/               front page, lobby, the finished painting
-    hud/                clock and colours
+    hud/                clock and lives
+    qr-code/            a link to scan
 ```
 
 ## Commands

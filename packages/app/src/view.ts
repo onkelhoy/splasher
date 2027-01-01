@@ -3,16 +3,16 @@ import { HEIGHT, WIDTH } from "@splasher/terrain";
 
 const MIDDLE = { x: WIDTH / 2, y: HEIGHT / 2 };
 /** canvas pixels you see around your blob, on a screen of any shape */
-const SEEN = 1180 * 680;
+const SEEN = 1240 * 700;
 const MARGIN = 30;
 /** room for the clock */
-const TOP = 110;
+const TOP = 70;
 
 /** The camera: with a blob, or back to look at the whole painting. */
 export class View {
     readonly camera: Camera;
     private readonly target = { position: { x: MIDDLE.x, y: MIDDLE.y } };
-    private mode: "play" | "behind" | "painting" = "behind";
+    private mode: "play" | "behind" | "watch" | "painting" = "behind";
 
     constructor(private readonly engine: GameEngine) {
         this.camera = engine.defaultLayer.camera = new Camera({ controllers: [follow(this.target, { ease: .11 }), { update: (camera, dt) => this.zoom(camera, dt) }] });
@@ -29,6 +29,9 @@ export class View {
     /** Behind the menu. */
     behind() { this.mode = "behind"; this.camera.bounds = undefined; }
 
+    /** All of it, when you're out. */
+    watch() { this.mode = "watch"; this.camera.bounds = undefined; }
+
     /** All of it, next to the score. */
     painting() { this.mode = "painting"; this.camera.bounds = undefined; }
 
@@ -43,6 +46,8 @@ export class View {
         if (this.mode === "play") return Math.sqrt(width * height / SEEN);
         Object.assign(position, MIDDLE);
         if (this.mode === "behind") return Math.max(width / WIDTH, height / HEIGHT) * 1.02;
+
+        if (this.mode === "watch") return Math.min(width / WIDTH, height / HEIGHT);
 
         // the card takes the right side, or the bottom when the screen is tall
         const wide = width > height * 1.1, card = wide ? 440 * this.density : 0, free = wide ? width - card : width;
