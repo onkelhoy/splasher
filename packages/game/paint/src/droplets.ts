@@ -42,7 +42,7 @@ export class Droplets extends GameObject {
                 x, y, color, random,
                 vx: Math.cos(at) * fast,
                 vy: Math.sin(at) * fast - speed * .18,
-                radius: size * (random.chance(.16) ? random.float(9, 15) : random.float(2.5, 8)),
+                radius: size * (random.chance(.12) ? random.float(6, 10) : random.float(1.6, 5)),
                 life: random.float(.12, .95),
             });
         }
@@ -60,6 +60,7 @@ export class Droplets extends GameObject {
             if (drop.x < 0 || drop.x > WIDTH || drop.y > HEIGHT) continue;
             if (drop.life > 0 && !platformAt(drop.x, drop.y)) { this.list[kept++] = drop; continue; }
             this.paint.drop(drop.color, drop.random, drop.x, drop.y, drop.radius, drop.vx, drop.vy);
+            if (drop.radius > 4 && drop.random.chance(.13)) this.paint.run(drop.color, drop.random, drop.x, drop.y, drop.radius * .34 + .6, drop.radius * drop.random.float(3, 15));
         }
         this.list.length = kept;
     }
@@ -67,14 +68,10 @@ export class Droplets extends GameObject {
     render({ ctx }: Layer2D) {
         for (const { x, y, vx, vy, radius, color } of this.list)
         {
-            const stretch = Math.min(2.2, 1 + Math.hypot(vx, vy) / 900);
+            const stretch = Math.min(2.6, 1 + Math.hypot(vx, vy) / 700);
             ctx.fillStyle = COLORS[color].base;
             ctx.beginPath();
             ctx.ellipse(x, y, radius * stretch, radius / Math.sqrt(stretch), Math.atan2(vy, vx), 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#ffffffa0";
-            ctx.beginPath();
-            ctx.arc(x - radius * .25, y - radius * .3, radius * .25, 0, Math.PI * 2);
             ctx.fill();
         }
     }

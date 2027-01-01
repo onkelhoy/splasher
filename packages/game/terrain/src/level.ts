@@ -3,43 +3,40 @@ import { rayBox } from "@papit/box-intersection";
 import type { Mover, Platform, Touching } from "./types";
 
 /** The whole map is the canvas, 16:9 so the finished painting fits a screen. */
-export const WIDTH = 2560;
-export const HEIGHT = 1440;
+export const WIDTH = 1920;
+export const HEIGHT = 1080;
 
-const OUTSIDE = 400;
+/** how much of the walls, floor and ceiling is on the canvas, they go on outside it */
+const EDGE = 44;
+const OUTSIDE = 3000;
 const solid = (x: number, y: number, width: number, height: number): Platform => ({ x, y, width, height, thin: false });
-const thin = (x: number, y: number, width: number): Platform => ({ x, y, width, height: 26, thin: true });
+const thin = (x: number, y: number, width: number): Platform => ({ x, y, width, height: 22, thin: true });
 /** The same on the other side, so no corner is better. */
 const both = (platform: Platform): Platform[] => [platform, { ...platform, x: WIDTH - platform.x - platform.width }];
 
 export const PLATFORMS: readonly Platform[] = [
-    solid(-OUTSIDE, 1340, WIDTH + OUTSIDE * 2, OUTSIDE),
-    solid(-OUTSIDE, -OUTSIDE, OUTSIDE, HEIGHT + OUTSIDE * 2),
-    solid(WIDTH, -OUTSIDE, OUTSIDE, HEIGHT + OUTSIDE * 2),
-    solid(-OUTSIDE, -OUTSIDE, WIDTH + OUTSIDE * 2, OUTSIDE),
+    solid(-OUTSIDE, HEIGHT - 60, WIDTH + OUTSIDE * 2, OUTSIDE),
+    solid(-OUTSIDE, -OUTSIDE, WIDTH + OUTSIDE * 2, OUTSIDE + EDGE),
+    ...both(solid(-OUTSIDE, 0, OUTSIDE + EDGE, HEIGHT)),
 
-    ...both(solid(-30, 1190, 230, 200)),
-    solid(1160, 1160, 240, 230),
-    solid(1110, 790, 340, 76),
+    solid(860, 880, 200, 160),
+    solid(840, 640, 240, 54),
 
-    ...both(thin(430, 1160, 360)),
-    ...both(thin(130, 990, 270)),
-    ...both(thin(760, 980, 300)),
-    ...both(thin(420, 800, 330)),
-    ...both(thin(90, 620, 290)),
-    ...both(thin(800, 610, 270)),
-    ...both(thin(470, 440, 320)),
-    thin(1040, 430, 480),
-    ...both(thin(150, 270, 240)),
-    ...both(thin(860, 250, 230)),
+    ...both(thin(250, 850, 300)),
+    ...both(thin(30, 690, 210)),
+    ...both(thin(500, 690, 220)),
+    ...both(thin(270, 510, 270)),
+    ...both(thin(30, 350, 190)),
+    thin(710, 430, 500),
+    ...both(thin(430, 250, 250)),
 ];
 
 /** Where blobs come in, all standing on something. */
 export const SPAWNS: readonly { x: number; y: number }[] = [
-    { x: 265, y: 900 }, { x: WIDTH - 265, y: 900 },
-    { x: 610, y: 1060 }, { x: WIDTH - 610, y: 1060 },
-    { x: 1280, y: 340 }, { x: 1280, y: 1070 },
-    { x: 630, y: 350 }, { x: WIDTH - 630, y: 350 },
+    { x: 400, y: 770 }, { x: WIDTH - 400, y: 770 },
+    { x: 140, y: 610 }, { x: WIDTH - 140, y: 610 },
+    { x: 555, y: 170 }, { x: WIDTH - 555, y: 170 },
+    { x: 960, y: 350 }, { x: 960, y: 800 },
 ];
 
 const inside = (platform: Platform, x: number, y: number) => x > platform.x && x < platform.x + platform.width && y > platform.y && y < platform.y + platform.height;

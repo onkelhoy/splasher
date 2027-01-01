@@ -14,7 +14,7 @@ test("every tone counts as its own colour", async ({ page }) => {
 test("a splat covers the canvas with one colour", async ({ page }) => {
     const covered = await page.evaluate(() => {
         const canvas = new paint.Paint();
-        canvas.splat(2, "seed", { x: 1280, y: 720, radius: 200 });
+        canvas.splat(2, "seed", { x: 960, y: 540, radius: 200 });
         return canvas.coverage();
     });
     expect(covered[2]).toBeGreaterThan(.01);

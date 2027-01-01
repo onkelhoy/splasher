@@ -5,6 +5,8 @@ import { HEIGHT, WIDTH } from "@splasher/terrain";
 import { COLORS, nearest } from "./colors";
 import { drawDrop, drawSplat, type SplatOptions } from "./splat";
 
+/** canvas pixels for one on the map, flat edges show when they're soft */
+const SHARP = 1.5;
 const SMALL = { width: 256, height: 144 };
 
 type Drip = { x: number; y: number; radius: number; left: number; speed: number; color: number };
@@ -18,9 +20,10 @@ export class Paint extends GameObject {
 
     constructor() {
         super();
-        this.canvas.width = WIDTH;
-        this.canvas.height = HEIGHT;
+        this.canvas.width = WIDTH * SHARP;
+        this.canvas.height = HEIGHT * SHARP;
         this.ctx = this.canvas.getContext("2d")!;
+        this.ctx.scale(SHARP, SHARP);
         const small = document.createElement("canvas");
         Object.assign(small, SMALL);
         this.small = small.getContext("2d", { willReadFrequently: true })!;
@@ -35,11 +38,16 @@ export class Paint extends GameObject {
     splat(color: number, seed: number | string, options: SplatOptions) {
         const random = new Random(seed), { x, y, radius } = options;
         drawSplat(this.ctx, COLORS[color], random, options);
-        for (let i = random.int(1, 2 + Math.round(radius / 40)); i > 0; i--)
+        for (let i = random.int(1, 3 + Math.round(radius / 40)); i > 0; i--)
         {
-            const off = random.float(-.5, .5) * radius;
-            this.drips.push({ x: x + off, y: y + Math.sqrt(Math.max(0, .25 * radius * radius - off * off)), radius: radius * random.float(.03, .065) + 1.5, left: radius * random.float(.5, 2.1), speed: random.float(60, 170), color });
+            const off = random.float(-.42, .42) * radius;
+            this.run(color, random, x + off, y + radius * .2, radius * random.float(.018, .04) + 1.3, radius * random.float(.6, 2.6));
         }
+    }
+
+    /** Paint running down from here. */
+    run(color: number, random: Random, x: number, y: number, radius: number, length: number) {
+        this.drips.push({ x, y, radius, left: length, speed: random.float(70, 210), color });
     }
 
     drop(color: number, random: Random, x: number, y: number, radius: number, vx: number, vy: number) {
@@ -68,20 +76,15 @@ export class Paint extends GameObject {
             this.smear(drip.color, drip.x, drip.y, drip.x, drip.y += step, drip.radius * 2);
             drip.left -= step;
             if (drip.left > 0) continue;
-            const { base, light } = COLORS[drip.color], { x, y, radius } = drip;
-            ctx.fillStyle = base;
+            ctx.fillStyle = COLORS[drip.color].base;
             ctx.beginPath();
-            ctx.ellipse(x, y, radius * 1.5, radius * 2, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = light;
-            ctx.beginPath();
-            ctx.ellipse(x - radius * .5, y - radius * .3, radius * .35, radius * .7, 0, 0, Math.PI * 2);
+            ctx.ellipse(drip.x, drip.y, drip.radius * 1.35, drip.radius * 1.9, 0, 0, Math.PI * 2);
             ctx.fill();
         }
         this.drips = this.drips.filter(({ left }) => left > 0);
     }
 
-    render({ ctx }: Layer2D) { ctx.drawImage(this.canvas, 0, 0); }
+    render({ ctx }: Layer2D) { ctx.drawImage(this.canvas, 0, 0, WIDTH, HEIGHT); }
 
     /** How much of the canvas each colour covers, 0..1 in the order of `COLORS`. */
     coverage(): number[] {
