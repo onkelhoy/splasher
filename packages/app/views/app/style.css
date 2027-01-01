@@ -1,14 +1,62 @@
 @import "@papit/theme";
 
+html {
+    color-scheme: light;
+}
+
 body {
+    position: fixed;
+    inset: 0;
     margin: 0;
-    height: 100dvh;
     overflow: hidden;
-    background: var(--background);
+    overscroll-behavior: none;
+    background: #dcd8e4;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
 }
 
 canvas {
     display: block;
     width: 100%;
     height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+.touch {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    touch-action: none;
+    --joystick-size: 7.5rem;
+    --joystick-base-color: #ffffff8c;
+    --joystick-color: #3a3455b0;
+    --joystick-border: 3px solid #3a345530;
+    --joystick-button-size: 4.6rem;
+}
+
+.touch[hidden] {
+    display: none;
+}
+
+.touch pap-joystick-button {
+    color: #3a3455;
+    opacity: .9;
+}
+
+.touch [name="shoot"] {
+    --joystick-button-size: 6rem;
+}
+
+.touch svg {
+    width: 46%;
+    height: 46%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
 }

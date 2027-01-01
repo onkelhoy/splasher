@@ -69,5 +69,9 @@ svg { width: 24px; height: 24px; display: block; fill: none; stroke: currentColo
     animation: pop .34s cubic-bezier(.3, 1.8, .5, 1);
 }
 
+@media (max-width: 34rem) {
+    .top { left: max(10px, env(safe-area-inset-left)); transform: none; width: calc(100vw - 134px); }
+}
+
 @keyframes pop { from { transform: scale(.3, .5); } }
 @media (prefers-reduced-motion: reduce) { .late, .big { animation: none; } }

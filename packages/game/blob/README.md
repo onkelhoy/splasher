@@ -1,3 +1,3 @@
 # @splasher/blob
 
-What every blob shares. Players, npcs and animals build on it.
+The blob you play: movement, its soft outline, drawing, and the pieces it bursts into.

@@ -1,3 +1,3 @@
 # @splasher/session
 
-The game's own messages and rules on top of @papit/game-network.
+A game with friends by a four letter code, over `@papit/game-network`.

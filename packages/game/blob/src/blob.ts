@@ -225,6 +225,7 @@ export class Blob extends GameObject {
 
         this.face(ctx, color.deep, aim, look);
         this.squirter(ctx, color.deep, color.light, aim, look);
+        ctx.globalAlpha = 1;
     }
 
     private feet(ctx: CanvasRenderingContext2D, deep: string) {

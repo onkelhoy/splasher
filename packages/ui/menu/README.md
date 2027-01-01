@@ -1,3 +1,3 @@
 # @splasher/menu
 
-The first menu you see.
+`<game-menu>`: front page, friends, lobby and the score.

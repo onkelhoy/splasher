@@ -52,7 +52,7 @@ export class Bot {
         const { blob, random } = this, list = others.filter(other => other !== blob && other.alive);
         list.sort((a, b) => Math.hypot(a.x - blob.x, a.y - blob.y) - Math.hypot(b.x - blob.x, b.y - blob.y));
         this.target = random.chance(.65) ? list[0] ?? null : random.pick(list) ?? null;
-        this.wander = random.chance(.3) ? random.pick(THIN) ?? null : null;
+        this.wander = random.chance(.45) ? random.pick(THIN) ?? null : null;
         this.bored = random.float(2, 4.5);
     }
 

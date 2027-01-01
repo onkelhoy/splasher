@@ -1,3 +1,3 @@
 # @splasher/terrain
 
-The ground of the world.
+The map: platforms, collisions, spawns, and the paper and platforms to draw.

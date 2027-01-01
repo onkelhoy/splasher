@@ -1,3 +1,3 @@
 # @splasher/hud
 
-A button in a menu.
+`<game-hud>`: the clock, the colours, sound and leave.

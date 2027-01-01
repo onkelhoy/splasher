@@ -1,3 +1,4 @@
 import { App } from "@splasher/app";
 
-new App().start();
+const app = window.app = new App();
+app.run();
