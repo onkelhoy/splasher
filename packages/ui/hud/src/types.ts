@@ -1,1 +1,1 @@
-export type ClickEvent = { timestamp: number };
+export type Share = { color: string; /** 0..1 of the canvas */ part: number };

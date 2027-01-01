@@ -1,3 +1,3 @@
-// exports
-export * from "./component";
+export * from "./config";
+export * from "./session";
 export * from "./types";

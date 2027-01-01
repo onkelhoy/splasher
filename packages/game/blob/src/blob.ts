@@ -112,7 +112,9 @@ export class Blob extends GameObject {
         this.intent.aim = pose.aim;
     }
 
-    update(dt: number) {
+    update(time: number) {
+        // after a hiccup it goes slower instead of through the floor
+        const dt = Math.min(time, 1 / 30);
         if (!this.alive || dt === 0) return;
         const { body, jelly } = this, { vx, vy } = body;
         if (this.target) this.chase(this.target, dt);

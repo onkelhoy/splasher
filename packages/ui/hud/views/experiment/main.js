@@ -1,13 +1,5 @@
-// core
-import { translator } from '@papit/translator';
-import "@papit/codeblock";
+import "@splasher/hud";
 
-// component
-import '@splasher/hud';
-
-window.onload = () => {
-    console.log('[demo]: window loaded');
-
-    translator.add({ id: "en", url: "/en.json" });
-    translator.change("en");
-}
+const hud = document.querySelector("game-hud");
+hud.shares = [{ color: "#3d8bff", part: .12 }, { color: "#ff5c93", part: .21 }, { color: "#1fd1a1", part: .08 }];
+hud.addEventListener("mute", () => { hud.muted = !hud.muted; });

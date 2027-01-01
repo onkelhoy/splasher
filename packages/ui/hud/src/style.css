@@ -1,4 +1,73 @@
 :host {
-    color: var(--text);
-    background-color: var(--background, light-dark(oklch(96% 0 0), oklch(17% 0 0)));
+    --ink: #3a3455;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: var(--ink);
+    font: 800 1rem ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", Nunito, Quicksand, system-ui, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
 }
+
+:host([hidden]), :host([idle]) .top, :host([idle]) .leave { display: none; }
+
+.top {
+    position: absolute;
+    top: max(10px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(23rem, 54vw);
+    box-sizing: border-box;
+    padding: 6px 14px 6px 16px;
+    border-radius: 2rem;
+    background: #ffffffe8;
+    box-shadow: 0 3px 0 #cfc9dc;
+}
+
+.clock { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.late { color: #d32561; animation: beat 1s ease-in-out infinite; }
+@keyframes beat { 50% { transform: scale(1.12); } }
+
+.canvas { flex: 1; display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: #ebe8f0; }
+.canvas i { transition: width .6s ease-out; }
+
+.corner { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 8px; }
+
+pap-button {
+    --button-primary: #ffffffe8;
+    --btn-hover: #fff;
+    pointer-events: auto;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--ink);
+    box-shadow: 0 3px 0 #cfc9dc;
+}
+
+pap-button:hover { color: var(--ink); }
+svg { width: 24px; height: 24px; display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.fill { fill: currentColor; }
+:host([muted]) .on, :host(:not([muted])) .off { display: none; }
+
+.big {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    height: 1em;
+    line-height: 1;
+    text-align: center;
+    font-size: clamp(5rem, 22vmin, 12rem);
+    font-weight: 900;
+    color: #ff5c93;
+    -webkit-text-stroke: .09em #fff;
+    paint-order: stroke fill;
+    animation: pop .34s cubic-bezier(.3, 1.8, .5, 1);
+}
+
+@keyframes pop { from { transform: scale(.3, .5); } }
+@media (prefers-reduced-motion: reduce) { .late, .big { animation: none; } }
