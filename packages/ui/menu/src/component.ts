@@ -60,7 +60,7 @@ export class Menu extends CustomElement {
                 ${this.content()}
                 ${this.message && html`<p class="message" role="status">${this.message}</p>`}
             </section>
-            <footer>made with <a href="https://github.com/onkelhoy/papit" target="_blank" rel="noopener">papit</a> by henry pap ${this.version && html`<span class="version">${`v${this.version}`}</span>`}</footer>
+            <footer>made with <a href="https://github.com/onkelhoy/papit" target="_blank" rel="noopener">papit</a> by henry pap ${this.version && html`<span class="version">${/^\d/.test(this.version) ? `v${this.version}` : this.version}</span>`}</footer>
         `;
     }
 
