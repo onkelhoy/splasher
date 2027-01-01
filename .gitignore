@@ -21,3 +21,6 @@ Thumbs.db
 
 # Ignore any configuration files that may contain sensitive data
 .env.*
+
+# logs
+*.log

@@ -1,3 +1,0 @@
-# @splasher/media
-
-Images, models and textures shared by the game.

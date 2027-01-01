@@ -1,1 +1,0 @@
-import '@splasher/settings-menu';

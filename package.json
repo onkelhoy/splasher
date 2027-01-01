@@ -1,6 +1,6 @@
 {
     "name": "@splasher/root",
-    "version": "0.0.0",
+    "version": "0.1.0",
     "description": "a old game brought back to life with papit",
     "private": true,
     "scripts": {
@@ -14,7 +14,9 @@
         "start": "npm start --workspace=@splasher/app",
         "version:reset": "npx @papit/version --reset",
         "version:sync": "npx @papit/version --sync",
-        "site": "node bin/site.mjs"
+        "site": "node bin/site.mjs",
+        "sounds": "node bin/sounds.mjs",
+        "signal": "npx @papit/signal-server --port=3599"
     },
     "keywords": [
         "typescript",
@@ -24,11 +26,11 @@
     "engines": {
         "node": ">=20"
     },
-    "author": "henry",
+    "author": "Henry Pap",
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/henry/splasher.git"
+        "url": "git+https://github.com/onkelhoy/splasher.git"
     },
     "workspaces": [
         "packages/**/*",
@@ -49,7 +51,8 @@
         "@papit/create": "*",
         "@papit/version": "*",
         "@papit/analyse": "*",
-        "@papit/react": "*"
+        "@papit/react": "*",
+        "@papit/signal-server": "*"
     },
     "dependencies": {
         "@papit/showcase": "*",

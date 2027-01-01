@@ -1,13 +1,13 @@
 {
     "name": "@splasher/sound",
-    "description": "Music and sound effects.",
+    "description": "Music and squirts, over @papit/audio.",
     "keywords": [
         "papit",
         "web-component",
         "typescript",
         "sound"
     ],
-    "version": "0.0.1",
+    "version": "0.1.0",
     "scripts": {
         "build": "npx @papit/build -- --error --ancestors",
         "watch": "tsc -w",
@@ -32,20 +32,20 @@
             "types": "./lib/bundle.d.ts"
         }
     },
-    "author": "henry",
+    "author": "Henry Pap",
     "private": true,
     "publishConfig": {
         "access": "public",
         "registry": "https://registry.npmjs.org/"
     },
     "license": "MIT",
-    "homepage": "https://github.com/henry/splasher/tree/main/packages/audio/sound",
+    "homepage": "https://github.com/onkelhoy/splasher/tree/main/packages/audio/sound",
     "bugs": {
-        "url": "https://github.com/henry/splasher/issues"
+        "url": "https://github.com/onkelhoy/splasher/issues"
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/henry/splasher.git",
+        "url": "git+https://github.com/onkelhoy/splasher.git",
         "directory": "packages/audio/sound"
     },
     "sideEffects": true,

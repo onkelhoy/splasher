@@ -1,13 +1,13 @@
 {
     "name": "@splasher/session",
-    "description": "The game's own messages and rules on top of @papit/game-network.",
+    "description": "A game with friends by code, over @papit/game-network.",
     "keywords": [
         "papit",
         "web-component",
         "typescript",
         "session"
     ],
-    "version": "0.0.1",
+    "version": "0.1.0",
     "scripts": {
         "build": "npx @papit/build -- --error --ancestors",
         "watch": "tsc -w",
@@ -32,20 +32,20 @@
             "types": "./lib/bundle.d.ts"
         }
     },
-    "author": "henry",
+    "author": "Henry Pap",
     "private": true,
     "publishConfig": {
         "access": "public",
         "registry": "https://registry.npmjs.org/"
     },
     "license": "MIT",
-    "homepage": "https://github.com/henry/splasher/tree/main/packages/network/session",
+    "homepage": "https://github.com/onkelhoy/splasher/tree/main/packages/network/session",
     "bugs": {
-        "url": "https://github.com/henry/splasher/issues"
+        "url": "https://github.com/onkelhoy/splasher/issues"
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/henry/splasher.git",
+        "url": "git+https://github.com/onkelhoy/splasher.git",
         "directory": "packages/network/session"
     },
     "sideEffects": true,
@@ -53,7 +53,8 @@
         "node": ">=18"
     },
     "dependencies": {
-        "@papit/game-network": "*"
+        "@papit/game-network": "*",
+        "@papit/webrtc": "*"
     },
     "devDependencies": {
         "@playwright/test": "1.64.1",
