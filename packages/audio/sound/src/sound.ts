@@ -2,7 +2,7 @@ import { AudioMixer } from "@papit/audio";
 
 /** How many there are of each, in the root `asset/audio/effects/`. */
 const EFFECTS = { squirt: 3, splat: 3, burst: 2, jump: 1, land: 1, spawn: 1, fizz: 1, button: 1, count: 1, go: 1, over: 1 };
-const VOLUME: Partial<Record<Effect, number>> = { squirt: .34, fizz: .25, jump: .4, land: .35, spawn: .45, splat: .75, count: .6, go: .7 };
+const VOLUME: Partial<Record<Effect, number>> = { squirt: .3, fizz: .3, jump: .4, land: .35, spawn: .45, splat: .75, count: .6, go: .7 };
 const MUSIC = { lobby: .42, game: .3 };
 const KEY = "splasher-muted";
 

@@ -5,9 +5,9 @@ import { clear, PLATFORMS, platformAt, type Platform } from "@splasher/terrain";
 import { SHOT_GRAVITY, SHOT_SPEED } from "./shots";
 
 const THIN = PLATFORMS.filter(({ thin }) => thin);
-const SEES = 820;
+const SEES = 760;
 /** how high two jumps get it */
-const REACH = 270;
+const REACH = 290;
 
 /** Plays a blob: goes after someone, gets distracted, and doesn't aim too well. */
 export class Bot {
@@ -44,7 +44,7 @@ export class Bot {
         const turn = Math.atan2(Math.sin(aim + this.error - intent.aim), Math.cos(aim + this.error - intent.aim));
         intent.aim += turn * Math.min(1, dt * 9);
         this.rest -= dt;
-        if (this.rest < -random.float(.7, 1.8)) this.rest = random.float(.2, .9);
+        if (this.rest < -random.float(.7, 1.8)) this.rest = random.float(.4, 1.3);
         intent.shoot = this.seen > .3 && this.rest <= 0 && Math.abs(turn) < .3;
     }
 
@@ -60,7 +60,7 @@ export class Bot {
     private plan(target: Blob) {
         const { blob, random } = this, { intent, body } = blob, feet = body.y + body.halfHeight;
         this.think = random.float(.1, .24);
-        this.error = random.float(-.13, .13);
+        this.error = random.float(-.16, .16);
         const goal = this.wander ? { x: this.wander.x + this.wander.width / 2, y: this.wander.y - 30 } : { x: target.x, y: target.y };
         const up = body.y - goal.y;
 
@@ -74,8 +74,8 @@ export class Bot {
         else if (up < -90 && blob.ground?.thin) intent.drop = random.chance(.6);
 
         const to = this.step ? Math.max(this.step.x + 40, Math.min(this.step.x + this.step.width - 40, body.x)) : goal.x;
-        const away = to - body.x, close = !this.step && !this.wander && Math.abs(up) < 90 && Math.abs(away) < 210;
-        intent.move = close ? -Math.sign(away) * (random.chance(.7) ? 1 : 0) : Math.abs(away) < 24 ? 0 : Math.sign(away);
+        const away = to - body.x, close = !this.step && !this.wander && Math.abs(up) < 90 && Math.abs(away) < 300;
+        intent.move = close ? Math.abs(away) < 130 ? -Math.sign(away) : random.pick([-1, 0, 0, 1])! : Math.abs(away) < 24 ? 0 : Math.sign(away);
         if (this.wander && Math.abs(away) < 60 && Math.abs(up) < 90) this.wander = null;
 
         const under = !!this.step && Math.abs(away) < 60;

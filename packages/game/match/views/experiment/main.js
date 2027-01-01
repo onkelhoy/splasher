@@ -23,7 +23,7 @@ window.onload = () => {
         if (match) engine.remove(match);
         paint.clean();
         const contestants = COLORS.map(({ name }, color) => ({ id: name, name, color, bot: true }));
-        match = window.match = engine.add(new Match({ contestants, me: null, mine: () => true, seconds: 60, seed: `bots-${round++}`, onover: () => setTimeout(play, 4000) }, paint));
+        match = window.match = engine.add(new Match({ contestants, me: null, mine: () => true, lives: 9, seconds: 60, seed: `bots-${round++}`, onover: () => setTimeout(play, 4000) }, paint));
     };
     play();
     engine.start();
