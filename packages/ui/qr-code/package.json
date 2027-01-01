@@ -1,0 +1,93 @@
+{
+    "name": "@splasher/qr-code",
+    "description": "A link or text as a QR code, made in the browser.",
+    "keywords": [
+        "papit",
+        "web-component",
+        "typescript",
+        "qr-code"
+    ],
+    "version": "0.2.0",
+    "scripts": {
+        "build": "npx @papit/build -- --error --ancestors",
+        "analyse": "npx @papit/analyse",
+        "generate:react": "npx @papit/react",
+        "watch": "tsc -w",
+        "start": "npx @papit/server --info --live",
+        "test": "npx playwright test -c tests/playwright.config.ts",
+        "preversion": "papit-version",
+        "postversion": "papit-version",
+        "component": "npm create @papit -- --component",
+        "test:update-snapshots": "npx playwright test --update-snapshots -c tests/playwright.config.ts",
+        "test:chrome": "npm test -- --project=chromium"
+    },
+    "main": "./lib/bundle.js",
+    "types": "./lib/bundle.d.ts",
+    "type": "module",
+    "files": [
+        "asset/",
+        "lib/"
+    ],
+    "exports": {
+        ".": {
+            "import": "./lib/bundle.js",
+            "types": "./lib/bundle.d.ts"
+        }
+    },
+    "author": "henry",
+    "private": true,
+    "publishConfig": {
+        "access": "public",
+        "registry": "https://registry.npmjs.org/"
+    },
+    "license": "MIT",
+    "homepage": "https://github.com/onkelhoy/splasher/tree/main/packages/ui/qr-code",
+    "bugs": {
+        "url": "https://github.com/onkelhoy/splasher/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/onkelhoy/splasher.git",
+        "directory": "packages/ui/qr-code"
+    },
+    "sideEffects": true,
+    "engines": {
+        "node": ">=18"
+    },
+    "dependencies": {
+        "@papit/web-component": "*"
+    },
+    "peerDependencies": {
+        "react": "^19"
+    },
+    "peerDependenciesMeta": {
+        "react": {
+            "optional": true
+        }
+    },
+    "devDependencies": {
+        "@playwright/test": "1.64.1",
+        "playwright": "1.64.1",
+        "typescript": "5.9.3",
+        "@papit/theme": "*",
+        "@papit/codeblock": "*",
+        "@papit/translator": "*"
+    },
+    "browserslist": [
+        "defaults",
+        "not IE 11",
+        "not dead"
+    ],
+    "papit": {
+        "publish": false,
+        "type": "web-component",
+        "main": "qr-code",
+        "htmlprefix": "game",
+        "components": {
+            "qr-code": {
+                "className": "QrCode",
+                "htmlprefix": "game"
+            }
+        }
+    }
+}

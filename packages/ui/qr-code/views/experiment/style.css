@@ -1,0 +1,10 @@
+@import "@papit/theme";
+
+html { color-scheme: dark; }
+body { box-sizing: border-box; max-width: 900px; min-height: 100vh; margin: 0 auto; padding: 48px 24px 100px; background: #1a1819; color: var(--cream); font-family: var(--font); }
+h1, h2 { margin: 0; font-family: var(--font-title); }
+h1 { font-size: 40px; }
+section { margin-top: 36px; }
+pap-codeblock { display: block; margin-top: 12px; }
+pap-codeblock::part(primary) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; box-sizing: border-box; padding: 26px; background: #6d5a45; color: var(--cream); }
+pap-codeblock p { margin: 0; }

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QrCode | experiment</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" defer src="main.js"></script>
+</head>
+
+<body>
+    <h1>QR code</h1>
+    <p>A link or text as a QR code, made in the browser.</p>
+    <section>
+        <h2>An invite</h2>
+        <pap-codeblock><game-qr-code label="Scan to join" value="https://example.com/?g=K7QF2M"></game-qr-code></pap-codeblock>
+    </section>
+    <section>
+        <h2>Bigger, with more in it</h2>
+        <pap-codeblock><game-qr-code style="width: 240px" value="A longer text needs more and smaller squares, so it should be shown bigger to be read by a phone from across the room."></game-qr-code></pap-codeblock>
+    </section>
+</body>
+
+</html>
